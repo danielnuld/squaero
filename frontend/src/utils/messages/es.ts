@@ -404,6 +404,7 @@ export const es: Record<string, string> = {
   "users.searchAria": "Buscar usuario por nombre o host",
   "users.onlySuper": "Solo superusuarios",
   "users.hideSystem": "Ocultar cuentas del sistema",
+  "users.anonymous": "(anónimo)",
   "users.noMatches": "Ningún usuario coincide con el filtro.",
   "users.superTitle": "Tiene el permiso SUPER",
   "users.grantTitle": "Puede otorgar permisos a otros",
