@@ -337,6 +337,11 @@ jobs:
       - name: Build
         run: cmake --build build
 
+      # Without the plugin the integration tests skip and pass: that hid the
+      # driver vanishing when ubuntu-latest moved to mongo-c-driver 2.x.
+      - name: The driver was built
+        run: test -f build/drivers/mongodb/mongodb.so
+
       - name: Test
         env:
           QUAERO_MONGODB_DSN: '{"host":"127.0.0.1","port":27017,"database":"quaero_test"}'
