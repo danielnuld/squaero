@@ -94,6 +94,90 @@ jobs:
       - name: Test
         run: pnpm test
 
+  # The valid-SQL corpus (frontend/tests/fixtures/validSqlCorpus.ts) against
+  # real engines: the frontend tests prove how Squaero splits each case, this
+  # proves every statement it would send is accepted — so a corpus case can
+  # never claim valid what its engine rejects (M15 #702/#705).
+  sql-corpus:
+    name: sql-corpus
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: corpus
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -pcorpus" --health-interval=5s
+          --health-timeout=5s --health-retries=30
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: corpus
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: corpus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres" --health-interval=5s
+          --health-timeout=5s --health-retries=30
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Corpus_12345
+        ports:
+          - 1433:1433
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Export what Squaero sends for each case
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          CORPUS_OUT="$RUNNER_TEMP/corpus.json" pnpm exec vitest run tests/utils/validSqlCorpus.export.test.ts
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run it against the engines
+        env:
+          MARIADB_PORT: "3307"
+        run: |
+          pip install pymysql "psycopg[binary]" pymssql
+          # SQL Server has no health check in its image; wait for it here.
+          python - <<'EOF'
+          import time, pymssql
+          for _ in range(60):
+              try:
+                  pymssql.connect(server="127.0.0.1", user="sa", password="Corpus_12345").close()
+                  break
+              except Exception:
+                  time.sleep(2)
+          EOF
+          python scripts/corpus/run_corpus.py "$RUNNER_TEMP/corpus.json" sqlite mysql mariadb postgres mssql
+
   # Builds the MySQL driver against MariaDB Connector/C and runs the gated
   # integration test against a real MariaDB service (Linux only — service
   # containers require a Linux runner). The core build skips the webview app

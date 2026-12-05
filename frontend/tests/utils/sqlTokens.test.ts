@@ -54,3 +54,19 @@ describe("tokenizeSql", () => {
     expect(tokenizeSql("")).toEqual([]);
   });
 });
+
+describe("tokenizeSql — engine-specific names", () => {
+  it("reads a SQL Server #temp table as one name, not a comment", () => {
+    expect(kinds("SELECT id FROM #tmp WHERE id > 1", "mssql")).toEqual([
+      "word:SELECT", "word:id", "word:FROM", "word:#tmp", "word:WHERE", "word:id", "punct:>", "number:1",
+    ]);
+  });
+
+  it("keeps PostgreSQL's #> operator as code", () => {
+    expect(kinds("SELECT d #> '{a}' FROM t", "postgres")).toContain("word:FROM");
+  });
+
+  it("reads SQLite [brackets] as a quoted name", () => {
+    expect(kinds("SELECT [a;b] FROM t", "sqlite")).toEqual(["word:SELECT", "quoted:a;b", "word:FROM", "word:t"]);
+  });
+});

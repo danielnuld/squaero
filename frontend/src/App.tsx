@@ -117,7 +117,7 @@ import {
 } from "./utils/dataFilter";
 import { emptyCondition, type ColumnTypes } from "./utils/queryBuilder";
 import { autoFocus } from "./utils/autoFocus";
-import { errorOffset, runnableStatements, type RunInfo, type RunScope } from "./utils/runScope";
+import { errorOffset, runnableStatements, sendable, type RunInfo, type RunScope } from "./utils/runScope";
 import { copyRows, rowToJson, rowsAsInserts, copyText } from "./utils/rowCopy";
 import {
   saveTheme,
@@ -2827,7 +2827,7 @@ export function App() {
       const result = sets
         ? (shown?.result ?? null)
         : await withWriteConsent(conn.connId, [trimmed], () =>
-            exec(trimmed, () => runQuery(conn.connId, trimmed, limit, offset, offset === 0)),
+            exec(trimmed, () => runQuery(conn.connId, sendable(trimmed, conn.driver), limit, offset, offset === 0)),
           );
       const elapsedMs = performance.now() - started;
       // The page cache starts here and grows only through the cursor: pages of

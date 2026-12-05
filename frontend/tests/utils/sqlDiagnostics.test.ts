@@ -113,6 +113,13 @@ describe("unfilteredWrites", () => {
     expect(unfilteredWrites(a("INSERT INTO t (a) VALUES (1) ON DUPLICATE KEY UPDATE a = 2"))).toEqual([]);
     expect(unfilteredWrites(a("CREATE PROCEDURE p() BEGIN DELETE FROM t; END"))).toEqual([]);
   });
+
+  it("takes a MERGE's ON as its filter, and reads its INSERT list as target columns", () => {
+    const sql =
+      "MERGE INTO pedidos AS t USING (SELECT 1 AS id) AS s ON t.id = s.id " +
+      "WHEN MATCHED THEN UPDATE SET total = 0 WHEN NOT MATCHED THEN INSERT (id, cliente_id) VALUES (s.id, 1);";
+    expect(all(sql, { engine: "mssql" })).toEqual([]);
+  });
 });
 
 describe("insertArity", () => {

@@ -8,6 +8,8 @@ import {
   runChoices,
   type RunInfo,
   isCommentOnly,
+  isDirective,
+  isRunnable,
   runnableStatements,
   keyRunScope,
   firstWrite,
@@ -470,5 +472,28 @@ describe("Ctrl+Intro ejecuta… (Ajustes › Editor)", () => {
       ["selection", false, ""],
       ["document", true, "Mod+Enter"],
     ]);
+  });
+});
+
+describe("client directives (DELIMITER, GO)", () => {
+  it("recognizes DELIMITER on MySQL and GO on SQL Server, and nothing elsewhere", () => {
+    expect(isDirective("DELIMITER //", "mysql")).toBe(true);
+    expect(isDirective("-- dump\ndelimiter ;;", "mariadb")).toBe(true);
+    expect(isDirective("GO", "mssql")).toBe(true);
+    expect(isDirective("go 3", "mssql")).toBe(true);
+    expect(isDirective("GO", "mysql")).toBe(false);
+    expect(isDirective("DELIMITER //", "postgres")).toBe(false);
+    expect(isDirective("SELECT 1", "mysql")).toBe(false);
+  });
+
+  it("never runs a directive: not runnable, and a cursor on it gets the statement after", () => {
+    expect(isRunnable("DELIMITER //", "mysql")).toBe(false);
+    expect(isRunnable("/*!40101 SET NAMES utf8 */", "mysql")).toBe(true);
+    const doc = "DELIMITER //\nCREATE PROCEDURE p() BEGIN SELECT 1; END //\nDELIMITER ;\n";
+    expect(pickRunTarget(doc, 3, 3, undefined, "mysql").text).toBe("CREATE PROCEDURE p() BEGIN SELECT 1; END");
+  });
+
+  it("keeps a GOTO, and a GO that is not alone on its line, as SQL", () => {
+    expect(runnableStatements("GOTO fin;\nSELECT 1 AS go;", "mssql")).toEqual(["GOTO fin", "SELECT 1 AS go"]);
   });
 });

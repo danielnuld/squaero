@@ -184,7 +184,9 @@ const NOT_A_COLUMN = new Set(
   (
     "first last skip top next percent ties preceding following unbounded within " +
     "escape at zone nocase today sysdate systimestamp rownum materialized minus " +
-    "apply qualify year month day hour minute second epoch week quarter dow doy"
+    "apply qualify year month day hour minute second epoch week quarter dow doy " +
+    // T-SQL MERGE: WHEN [NOT] MATCHED [BY SOURCE|TARGET].
+    "matched"
   ).split(" "),
 );
 
@@ -333,6 +335,9 @@ function analyzeStatement(
     const parens: ("expr" | "group")[] = [];
     let exprDepth = 0;
     let item: number[] | null = null;
+    // A MERGE statement (SQL Server, PostgreSQL 15+): its target reads like an
+    // UPDATE's, and its WHEN NOT MATCHED THEN INSERT (…) lists target columns.
+    let merge = false;
 
     const finishItem = () => {
       if (item && item.length) st.items.push(describeItem(item, st.items.length === 0));
@@ -575,6 +580,15 @@ function analyzeStatement(
           }
           pos++;
           continue;
+        case "output":
+          // T-SQL's OUTPUT inserted.x / deleted.x on a write: RETURNING by
+          // another name. Elsewhere (EXEC p @x OUTPUT) it is just a word.
+          if (scope.clauses.some((c) => ["update", "insert", "delete", "set", "values"].includes(c.clause))) {
+            setClause("returning", t.end);
+            pos++;
+            continue;
+          }
+          break;
         case "where":
         case "having":
         case "window":
@@ -603,8 +617,23 @@ function analyzeStatement(
           }
           pos++;
           continue;
-        case "insert":
+        case "merge":
           if (opened()) break;
+          merge = true;
+          setClause("update", t.end);
+          expectRel = true;
+          pos++;
+          if (kw(toks[pos]) === "into") pos++;
+          continue;
+        case "insert":
+          if (opened()) {
+            // MERGE … THEN INSERT (a, b): the target's columns, not the source's.
+            if (merge && toks[pos + 1]?.text === "(") {
+              pos = Math.min(closeOf(pos + 1, stop) + 1, stop);
+              continue;
+            }
+            break;
+          }
           setClause("insert", t.end);
           expectRel = true;
           pos++;

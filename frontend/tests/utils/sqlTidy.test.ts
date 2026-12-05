@@ -212,3 +212,16 @@ describe("the parenthesis allowlist", () => {
     expect(collapseDoubleParens(sql, "mysql")).toBe(sql);
   });
 });
+
+describe("scanSql — engine rules", () => {
+  it("reads # as a comment on MySQL only", () => {
+    expect(scanSql("SELECT 1 # x", "`").map((s) => s.kind)).toEqual(["code", "comment"]);
+    expect(scanSql("SELECT 1 # x", '"').map((s) => s.kind)).toEqual(["code"]);
+    expect(scanSql("SELECT 1 # x", null).map((s) => s.kind)).toEqual(["code"]);
+  });
+
+  it("ends a standard string at its quote, and lets an E-string escape one", () => {
+    expect(scanSql("SELECT 'C:\\', 1", '"').map((s) => s.kind)).toEqual(["code", "string", "code"]);
+    expect(scanSql("SELECT E'it\\'s', 1", '"').map((s) => s.kind)).toEqual(["code", "string", "code"]);
+  });
+});
