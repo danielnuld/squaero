@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Reproducible smoke test for the Squaero MCP server (issue #184). Spawns the
-// real `quaero-mcp` binary and drives it over stdio (newline-delimited JSON),
+// real `squaero-mcp` binary and drives it over stdio (newline-delimited JSON),
 // asserting the security model against a throwaway SQLite database:
 //   initialize → tools/list → list_connections (no secrets, opt-in filter)
 //   → write on a writable connection (allowed)
@@ -10,7 +10,7 @@
 //
 // Usage:  node mcp.mjs [driversDir]
 //   driversDir  dir with the sqlite plugin (default: build/drivers/sqlite)
-//   QUAERO_MCP  path to quaero-mcp[.exe] (default: build/tools/quaero-mcp[.exe])
+//   QUAERO_MCP  path to squaero-mcp[.exe] (default: build/tools/quaero-mcp/squaero-mcp[.exe])
 //
 // Exit code 0 = all checks passed, 1 = a check failed, 2 = harness error.
 
@@ -23,14 +23,14 @@ import { join } from "node:path";
 const driversDir = process.argv[2] ?? "build/drivers/sqlite";
 const exe =
   process.env.QUAERO_MCP ??
-  (platform() === "win32" ? "build/tools/quaero-mcp/quaero-mcp.exe"
-                          : "build/tools/quaero-mcp/quaero-mcp");
+  (platform() === "win32" ? "build/tools/quaero-mcp/squaero-mcp.exe"
+                          : "build/tools/quaero-mcp/squaero-mcp");
 if (!existsSync(exe)) {
-  console.error(`quaero-mcp not found at ${exe} (build the quaero-mcp target first)`);
+  console.error(`squaero-mcp not found at ${exe} (build the quaero-mcp target first)`);
   process.exit(2);
 }
 
-const dir = mkdtempSync(join(tmpdir(), "quaero-mcp-smoke-"));
+const dir = mkdtempSync(join(tmpdir(), "squaero-mcp-smoke-"));
 const dbPath = join(dir, "test.db").replaceAll("\\", "/");
 const connsPath = join(dir, "connections.json");
 writeFileSync(
@@ -81,7 +81,7 @@ function check(cond, label) {
 
 try {
   const init = await rpc("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "smoke", version: "1" } });
-  check(init.result?.serverInfo?.name === "quaero", "initialize returns serverInfo");
+  check(init.result?.serverInfo?.name === "squaero", "initialize returns serverInfo");
   check(!!init.result?.capabilities?.tools, "advertises tools capability");
 
   const list = await rpc("tools/list");

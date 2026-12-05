@@ -55,7 +55,7 @@
       <File Id="squaero.exe" Source="$(Stage)/squaero.exe" />
       <!-- MCP server (docs/MCP.md): a console exe next to the app, so it finds
            drivers/ beside it and shares the runtime DLLs below. -->
-      <File Source="$(Stage)/quaero-mcp.exe" />
+      <File Source="$(Stage)/squaero-mcp.exe" />
 <?if $(sys.BUILDARCH) = x64 ?>
       <File Source="$(Stage)/libgcc_s_seh-1.dll" />
 <?else?>

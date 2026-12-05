@@ -101,7 +101,7 @@ jobs:
       - name: MCP server from the bundle
         run: |
           echo '{"version":1,"connections":[]}' > /tmp/mcp.json
-          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'             | dist/macos/Squaero.app/Contents/MacOS/quaero-mcp --connections /tmp/mcp.json             > /tmp/mcp.out 2> /tmp/mcp.err
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'             | dist/macos/Squaero.app/Contents/MacOS/squaero-mcp --connections /tmp/mcp.json             > /tmp/mcp.out 2> /tmp/mcp.err
           cat /tmp/mcp.err /tmp/mcp.out
           grep -q "loaded driver 'sqlite'" /tmp/mcp.err
           grep -q '"serverInfo"' /tmp/mcp.out

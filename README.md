@@ -104,7 +104,7 @@ engine never touches the core. See [how to write a driver](docs/WRITING_A_DRIVER
 - **Single executable** (embedded UI) + drivers as plugins. No Electron.
 
 **Beyond the desktop**
-- **`quaero-mcp`**: a [Model Context Protocol](docs/MCP.md) server that exposes
+- **`squaero-mcp`**: a [Model Context Protocol](docs/MCP.md) server that exposes
   the connections you opt in to MCP clients, read-only unless you allow writes.
 - **iPhone**: the same core and drivers with a SwiftUI app — browse, query,
   edit with Face ID and a transaction, export — and, on devices with Apple's

@@ -108,7 +108,7 @@ en C: agregar un motor no requiere tocar el núcleo. Ver
 - **Un solo ejecutable** (UI incrustada) + drivers como plugins. Sin Electron.
 
 **Más allá del escritorio**
-- **`quaero-mcp`**: un servidor [Model Context Protocol](docs/MCP.md) que expone
+- **`squaero-mcp`**: un servidor [Model Context Protocol](docs/MCP.md) que expone
   a clientes MCP las conexiones que elijas, en solo lectura salvo que permitas
   escrituras.
 - **iPhone**: el mismo núcleo y los mismos drivers con una app SwiftUI —

@@ -67,7 +67,7 @@ El shell también quita a la ventana lo que la delataría como navegador (#685):
 ### Otros clientes del núcleo
 El mismo `libdbcore` y los mismos drivers sirven a más de una interfaz:
 
-- **`quaero-mcp`** (`tools/quaero-mcp/`): servidor [Model Context Protocol](MCP.md) por stdio, de solo lectura salvo que la conexión lo permita.
+- **`squaero-mcp`** (`tools/quaero-mcp/`): servidor [Model Context Protocol](MCP.md) por stdio, de solo lectura salvo que la conexión lo permita.
 - **`quaero-rpc`** (`tools/`): puente stdio al dispatcher JSON-RPC, que usa la batería de smoke (`scripts/smoke/`, ver [QA-SMOKE](QA-SMOKE.md)).
 - **App del iPhone** (`ios/`): iOS no puede cargar plugins, así que con `-DQUAERO_STATIC_DRIVERS=ON` cada driver se enlaza estático y una tabla generada los registra (`drivers/static/`); el núcleo se empaqueta como `SquaeroCore.xcframework` y la interfaz es SwiftUI.
 

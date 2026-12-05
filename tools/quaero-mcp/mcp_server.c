@@ -456,7 +456,7 @@ mcp_server *mcp_server_new(mcp_conns_t *conns)
         return NULL;
     }
     s->conns = conns;
-    snprintf(s->name, sizeof s->name, "%s", "quaero");
+    snprintf(s->name, sizeof s->name, "%s", "squaero");
     snprintf(s->version, sizeof s->version, "%s", "0");
     s->nslots = mcp_conns_count(conns);
     if (s->nslots > 0) {
