@@ -28,10 +28,18 @@ refuse writes unless you deliberately allow them:
 
 ## Setup with Claude Code
 
-1. **Build the binary.** Releases do not ship it yet (the MSI, `.deb`, snap
-   and `.dmg` carry only the app and its drivers), so build it from source: it
-   is `build/tools/quaero-mcp/quaero-mcp[.exe]`, produced by the default
-   `-DQUAERO_BUILD_TOOLS=ON`.
+1. **Find the binary.** Every release ships it next to the app, sharing its
+   `drivers` directory:
+
+   | Package | `quaero-mcp` |
+   |---------|--------------|
+   | Windows MSI | `C:\Program Files\Squaero\quaero-mcp.exe` |
+   | `.deb` | `/usr/bin/quaero-mcp` |
+   | snap | `squaero.mcp` |
+   | macOS `.dmg` | `/Applications/Squaero.app/Contents/MacOS/quaero-mcp` |
+
+   From source it is `build/tools/quaero-mcp/quaero-mcp[.exe]` (default
+   `-DQUAERO_BUILD_TOOLS=ON`), also copied next to the app in `build/app/`.
 
 2. **Create a connections file** (see [format](#connections-file)). The easiest
    start is *Exportar conexiones* in the app (issue #188), then add the `mcp` /

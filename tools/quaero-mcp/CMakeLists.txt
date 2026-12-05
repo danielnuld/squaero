@@ -21,3 +21,14 @@ if(BUILD_TESTING)
   quaero_set_warnings(mcp_conns_test)
   add_test(NAME mcp_conns_test COMMAND mcp_conns_test)
 endif()
+
+# Ship the server with the app (installers pick it up from the app's staging
+# dir): next to squaero[.exe], so its default "<exe_dir>/drivers" finds the
+# same plugins the app loads. Building the app builds this first.
+if(TARGET quaero)
+  add_dependencies(quaero quaero-mcp)
+  add_custom_command(TARGET quaero-mcp POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:quaero-mcp>" "$<TARGET_FILE_DIR:quaero>/"
+    VERBATIM)
+endif()

@@ -40,10 +40,12 @@ rm -rf "$ROOT"
 mkdir -p "$ROOT/DEBIAN" "$LIB/drivers" "$ROOT/usr/bin" \
   "$ROOT/usr/share/applications" "$ROOT/usr/share/doc/squaero"
 
-install -m 755 "$APP/squaero" "$LIB/"
+install -m 755 "$APP/squaero" "$APP/quaero-mcp" "$LIB/"
 install -m 644 "$APP"/drivers/*.so "$LIB/drivers/"
-strip --strip-unneeded "$LIB/squaero" "$LIB"/drivers/*.so
+strip --strip-unneeded "$LIB/squaero" "$LIB/quaero-mcp" "$LIB"/drivers/*.so
 ln -s ../lib/squaero/squaero "$ROOT/usr/bin/squaero"
+# The MCP server finds drivers/ through /proc/self/exe, so the link is enough.
+ln -s ../lib/squaero/quaero-mcp "$ROOT/usr/bin/quaero-mcp"
 
 # tr: a Windows checkout may have given the desktop file CRLF endings.
 tr -d '\r' < assets/icons/quaero.desktop > "$ROOT/usr/share/applications/squaero.desktop"
@@ -56,7 +58,7 @@ install -m 644 LICENSE "$ROOT/usr/share/doc/squaero/copyright"
 # dpkg-shlibdeps insists on running inside a source tree with debian/control.
 SHLIBS="$PWD/build/deb-shlibs"
 rm -rf "$SHLIBS" && mkdir -p "$SHLIBS/debian" && touch "$SHLIBS/debian/control"
-DEPENDS="$(cd "$SHLIBS" && dpkg-shlibdeps -O -e"$LIB/squaero" \
+DEPENDS="$(cd "$SHLIBS" && dpkg-shlibdeps -O -e"$LIB/squaero" -e"$LIB/quaero-mcp" \
   $(for so in "$LIB"/drivers/*.so; do printf -- '-e%s ' "$so"; done) \
   | sed -n 's/^shlibs:Depends=//p')"
 [ -n "$DEPENDS" ] || { echo "dpkg-shlibdeps found no dependencies" >&2; exit 1; }

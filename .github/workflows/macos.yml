@@ -96,6 +96,16 @@ jobs:
           rm dist/macos/Squaero.app/Contents/MacOS/dlprobe
           for f in dist/macos/Squaero.app/Contents/Frameworks/*; do otool -l "$f" | grep -A3 LC_BUILD_VERSION | grep minos | sed "s#^#$(basename $f): #"; done
 
+      # The MCP server ships in the bundle (docs/MCP.md): it must start and load
+      # the bundle's drivers from beside itself, with no --drivers flag.
+      - name: MCP server from the bundle
+        run: |
+          echo '{"version":1,"connections":[]}' > /tmp/mcp.json
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'             | dist/macos/Squaero.app/Contents/MacOS/quaero-mcp --connections /tmp/mcp.json             > /tmp/mcp.out 2> /tmp/mcp.err
+          cat /tmp/mcp.err /tmp/mcp.out
+          grep -q "loaded driver 'sqlite'" /tmp/mcp.err
+          grep -q '"serverInfo"' /tmp/mcp.out
+
       # The drivers as the bundle ships them: quaero-rpc goes into a copy of the
       # bundle so the plugins resolve Frameworks/ exactly as the app does.
       - name: Start MySQL and PostgreSQL

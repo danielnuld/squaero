@@ -31,7 +31,7 @@ APP="$STAGE/Squaero.app"
 rm -rf "$STAGE"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 
-cp "$BUILD/app/squaero" "$APP/Contents/MacOS/"
+cp "$BUILD/app/squaero" "$BUILD/app/quaero-mcp" "$APP/Contents/MacOS/"
 # The shell scans <exe_dir>/drivers for plugins.
 cp -R "$BUILD/app/drivers" "$APP/Contents/MacOS/"
 cp assets/icons/quaero.icns "$APP/Contents/Resources/squaero.icns"
@@ -39,7 +39,7 @@ cp assets/icons/quaero.icns "$APP/Contents/Resources/squaero.icns"
 # Every non-system library the executable and the plugins load goes into
 # Frameworks/, with install names rewritten to find it there. A plugin is
 # dlopen'ed by the executable, so @executable_path is Contents/MacOS for both.
-fix=(-x "$APP/Contents/MacOS/squaero")
+fix=(-x "$APP/Contents/MacOS/squaero" -x "$APP/Contents/MacOS/quaero-mcp")
 for plugin in "$APP"/Contents/MacOS/drivers/*; do
   fix+=(-x "$plugin")
 done
@@ -48,7 +48,7 @@ dylibbundler -of -b "${fix[@]}" -d "$APP/Contents/Frameworks" \
 
 # dylibbundler can add the same LC_RPATH twice (it did to libmongoc), and
 # dyld on macOS 15 refuses to load such a library: keep one of each.
-for f in "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/drivers/* "$APP"/Contents/Frameworks/*; do
+for f in "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/quaero-mcp "$APP"/Contents/MacOS/drivers/* "$APP"/Contents/Frameworks/*; do
   otool -l "$f" | awk '/cmd LC_RPATH/{getline; getline; print $2}' | sort | uniq -d |
     while read -r rpath; do
       while [ "$(otool -l "$f" | awk '/cmd LC_RPATH/{getline; getline; print $2}' | grep -cxF "$rpath")" -gt 1 ]; do
@@ -59,14 +59,14 @@ done
 
 # The oldest macOS the bundle runs on is the newest any of its pieces needs
 # (Homebrew's libraries are built for the runner's own macOS).
-MINOS="$(for f in "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/drivers/* "$APP"/Contents/Frameworks/*; do
+MINOS="$(for f in "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/quaero-mcp "$APP"/Contents/MacOS/drivers/* "$APP"/Contents/Frameworks/*; do
   otool -l "$f" | awk '/LC_BUILD_VERSION/{b=1} b && $1=="minos"{print $2; b=0}'
 done | sort -t. -k1,1n -k2,2n | tail -1)"
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@MINOS@/$MINOS/g" installer/Info.plist.in   > "$APP/Contents/Info.plist"
 echo "Minimum macOS: $MINOS"
 
 # Nothing may still point into Homebrew: that would only work on this machine.
-if otool -L "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/drivers/* \
+if otool -L "$APP"/Contents/MacOS/squaero "$APP"/Contents/MacOS/quaero-mcp "$APP"/Contents/MacOS/drivers/* \
     "$APP"/Contents/Frameworks/* 2>/dev/null | grep -E "/(opt|usr/local)/"; then
   echo "error: the bundle still links libraries outside it" >&2
   exit 1

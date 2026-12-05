@@ -13,6 +13,11 @@
  * Environment fallbacks: QUAERO_MCP_CONNECTIONS, QUAERO_MCP_DRIVERS.
  * If --drivers is omitted, a "drivers" directory next to the executable is used.
  */
+/* readlink() under -std=c11 (Linux path of executable_path below). */
+#if !defined(_WIN32) && !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "mcp_conns.h"
 #include "mcp_server.h"
 
@@ -22,6 +27,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#include <stdint.h>
+#else
+#include <limits.h>
+#include <unistd.h>
+#endif
 
 #ifndef QUAERO_MCP_VERSION
 #define QUAERO_MCP_VERSION "0"
@@ -101,6 +116,31 @@ static void default_drivers_dir(const char *argv0, char *out, size_t outlen)
     }
 }
 
+/* The running executable's real path into `out`, or argv0 when the OS cannot
+   say. argv0 alone is not enough: launched from PATH it is a bare name, and
+   through the .deb's /usr/bin symlink it is the link, not /usr/lib/squaero. */
+static void executable_path(const char *argv0, char *out, size_t outlen)
+{
+#if defined(_WIN32)
+    DWORD n = GetModuleFileNameA(NULL, out, (DWORD)outlen);
+    if (n > 0 && n < outlen) {
+        return;
+    }
+#elif defined(__APPLE__)
+    uint32_t size = (uint32_t)outlen;
+    if (_NSGetExecutablePath(out, &size) == 0) {
+        return;
+    }
+#else
+    ssize_t n = readlink("/proc/self/exe", out, outlen - 1);
+    if (n > 0) {
+        out[n] = '\0';
+        return;
+    }
+#endif
+    snprintf(out, outlen, "%s", argv0);
+}
+
 int main(int argc, char **argv)
 {
     const char *conns_path = getenv("QUAERO_MCP_CONNECTIONS");
@@ -140,7 +180,9 @@ int main(int argc, char **argv)
     }
     char dbuf[1024];
     if (drivers_dir == NULL) {
-        default_drivers_dir(argv[0], dbuf, sizeof dbuf);
+        char exe[4096];
+        executable_path(argv[0], exe, sizeof exe);
+        default_drivers_dir(exe, dbuf, sizeof dbuf);
         drivers_dir = dbuf;
     }
     int loaded = dbc_plugin_scan_dir(drivers_dir, on_loaded, on_error, rt);
