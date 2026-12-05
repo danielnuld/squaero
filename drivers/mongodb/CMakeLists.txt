@@ -115,6 +115,10 @@ endif()
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND AND NOT IOS)
   pkg_check_modules(MONGOC libmongoc-1.0)
+  # mongo-c-driver 2.x (Ubuntu 26.04, Homebrew) names its module mongoc2.
+  if(NOT MONGOC_FOUND)
+    pkg_check_modules(MONGOC mongoc2)
+  endif()
 endif()
 
 if(MONGOC_FOUND OR QUAERO_MONGOC)
