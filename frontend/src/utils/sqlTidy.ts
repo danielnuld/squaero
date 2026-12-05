@@ -147,8 +147,9 @@ export function scanSql(sql: string, identQuote: string | null): Span[] {
   while (i < sql.length) {
     const c = sql[i];
 
-    // Line comments.
-    if ((c === "-" && sql[i + 1] === "-") || c === "#") {
+    // Line comments. `#` is one on MySQL only: on SQL Server it names a temp
+    // table (#tmp), on PostgreSQL it is an operator (#>, #-).
+    if ((c === "-" && sql[i + 1] === "-") || (c === "#" && identQuote === "`")) {
       flushCode(i);
       const nl = sql.indexOf("\n", i);
       const end = nl === -1 ? sql.length : nl;
@@ -199,7 +200,9 @@ export function scanSql(sql: string, identQuote: string | null): Span[] {
       const isIdent = identQuote !== null && c === identQuote;
       // MySQL also honours backslash escapes inside string literals; a trailing
       // backslash before the closing quote would otherwise end the string early.
-      const backslash = !isIdent && identQuote === "`";
+      // PostgreSQL's E'…' strings take them too.
+      const eString = c === "'" && /[Ee]/.test(sql[i - 1] ?? "") && !/[\w$]/.test(sql[i - 2] ?? "");
+      const backslash = !isIdent && (identQuote === "`" || (identQuote === '"' && eString));
       let j = i + 1;
       for (;;) {
         if (j >= sql.length) break;

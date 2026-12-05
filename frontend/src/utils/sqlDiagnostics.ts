@@ -9,6 +9,7 @@
 import { analyzeSql, visibleRelations, type Reference, type SqlAnalysis } from "./sqlScope";
 import type { EditorSchema } from "./sqlEditor";
 import { tokenizeSql, type SqlToken } from "./sqlTokens";
+import { engineFamily } from "./engineFamily";
 
 export interface SqlDiagnostic {
   from: number;
@@ -55,11 +56,41 @@ function createdNames(tokens: SqlToken[]): Set<string> {
   return out;
 }
 
+/**
+ * The engine's own catalog tables, readable unqualified but never in the loaded
+ * schema: SQLite's sqlite_master/sqlite_sequence…, PostgreSQL's pg_class… (on
+ * the search path through pg_catalog), Informix's systables/syscolumns…, SQL
+ * Server's legacy sysobjects…, and MySQL's DUAL.
+ */
+function isCatalogTable(name: string, engine?: string | null): boolean {
+  const n = lc(name);
+  switch (engineFamily(engine ?? "")) {
+    case "sqlite":
+      return n.startsWith("sqlite_");
+    case "postgres":
+      return n.startsWith("pg_");
+    case "informix":
+    case "mssql":
+      return n.startsWith("sys");
+    case "mysql":
+      return n === "dual";
+    default:
+      return false;
+  }
+}
+
 /** A FROM/JOIN/target table that is not in the loaded schema. */
-export function unknownTables(analysis: SqlAnalysis, tokens: SqlToken[], missing?: ReadonlySet<string>): SqlDiagnostic[] {
+export function unknownTables(
+  analysis: SqlAnalysis,
+  tokens: SqlToken[],
+  missing?: ReadonlySet<string>,
+  engine?: string | null,
+): SqlDiagnostic[] {
   const created = createdNames(tokens);
   return refs(analysis)
     .filter((r) => r.role === "relation" && r.resolution === "unknown")
+    // A #temp table (SQL Server) lives in tempdb, never in the loaded schema.
+    .filter((r) => !r.name.startsWith("#") && !isCatalogTable(r.name, engine))
     .filter((r) => !created.has(lc(r.name)) && (!missing || missing.has(lc(r.name))))
     .map((r) => diag(r, "error", "diag.unknownTable"));
 }
@@ -86,13 +117,15 @@ export function ambiguousColumns(analysis: SqlAnalysis): SqlDiagnostic[] {
 
 /** UPDATE or DELETE with no WHERE: it touches every row. A warning, not an
     error — sometimes that is the point. */
-export function unfilteredWrites(analysis: SqlAnalysis): SqlDiagnostic[] {
+export function unfilteredWrites(analysis: SqlAnalysis, sql?: string): SqlDiagnostic[] {
   const out: SqlDiagnostic[] = [];
   for (const s of analysis.statements) {
     const root = s.scopes[0];
     const verb = root?.clauses.find((c) => c.clause !== "with");
     if (!verb || (verb.clause !== "update" && verb.clause !== "delete")) continue;
     if (root.clauses.some((c) => c.clause === "where")) continue;
+    // Opened by MERGE, not by the UPDATE/DELETE keyword: its ON is the filter.
+    if (sql !== undefined && sql.slice(verb.start - verb.clause.length, verb.start).toLowerCase() !== verb.clause) continue;
     out.push({
       from: verb.start - verb.clause.length,
       to: verb.start,
@@ -165,10 +198,10 @@ export function sqlDiagnostics(sql: string, options: DiagnoseOptions = {}): SqlD
   const analysis = analyzeSql(sql, { schema: options.schema, engine: options.engine });
   const tokens = tokenizeSql(sql, options.engine);
   return [
-    ...unknownTables(analysis, tokens, options.missingTables),
+    ...unknownTables(analysis, tokens, options.missingTables, options.engine),
     ...unknownColumns(analysis),
     ...ambiguousColumns(analysis),
-    ...unfilteredWrites(analysis),
+    ...unfilteredWrites(analysis, sql),
     ...insertArity(analysis, tokens),
   ].sort((a, b) => a.from - b.from);
 }

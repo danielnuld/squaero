@@ -84,12 +84,19 @@ export function tokenizeSql(sql: string, engine?: string | null): SqlToken[] {
     let i = span.start;
     while (i < span.end) {
       const c = sql[i];
-      if (c === "[" && family === "mssql") {
+      if (c === "[" && (family === "mssql" || family === "sqlite")) {
         let j = i + 1;
         while (j < span.end && !(sql[j] === "]" && sql[j + 1] !== "]")) j += sql[j] === "]" ? 2 : 1;
         const end = Math.min(j + 1, span.end);
         push("quoted", i, end, sql.slice(i + 1, j).split("]]").join("]"));
         i = end;
+        continue;
+      }
+      // SQL Server temp tables: #local, ##global — one name, hash included.
+      if (c === "#" && family === "mssql") {
+        const m = /^#+[\p{L}\p{N}_$@#]*/u.exec(sql.slice(i, span.end))![0];
+        push(m.length > 1 && !/^#+$/.test(m) ? "word" : "punct", i, i + m.length);
+        i += m.length;
         continue;
       }
       if (c === "{" && family === "informix") {
