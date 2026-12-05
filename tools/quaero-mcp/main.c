@@ -145,8 +145,20 @@ static void executable_path(const char *argv0, char *out, size_t outlen)
 /* `name`, else the pre-rename `old` (Squaero was Quaero), else NULL. */
 static const char *env2(const char *name, const char *old)
 {
+    /* MSVC deprecates getenv (C4996, an error under /WX) for _dupenv_s, which
+       no other platform has; reading a variable once at startup is safe. */
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#endif
     const char *v = getenv(name);
-    return v != NULL ? v : getenv(old);
+    if (v == NULL) {
+        v = getenv(old);
+    }
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
+    return v;
 }
 
 int main(int argc, char **argv)
