@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad — Squaero</title>
-<meta name="description" content="Squaero no recoge datos personales: sin cuentas, sin analítica, sin publicidad y sin rastreo. Qué se guarda, dónde, con quién se conecta la app, el asistente del iPhone y quaero-mcp.">
+<meta name="description" content="Squaero no recoge datos personales: sin cuentas, sin analítica, sin publicidad y sin rastreo. Qué se guarda, dónde, con quién se conecta la app, el asistente del iPhone y squaero-mcp.">
 <link rel="canonical" href="https://danielnuld.github.io/squaero/privacidad/">
 <link rel="alternate" hreflang="es" href="https://danielnuld.github.io/squaero/privacidad/">
 <link rel="alternate" hreflang="en" href="https://danielnuld.github.io/squaero/en/privacy/">
@@ -53,13 +53,13 @@
 <main id="contenido" class="wrap policy prose">
   <div class="page-head">
     <h1>Política de privacidad</h1>
-    <p>Vigente desde el 18 de octubre de 2026. Se aplica a Squaero para Windows, macOS, Linux e iPhone, a <code>quaero-mcp</code> y a esta web.</p>
+    <p>Vigente desde el 18 de octubre de 2026. Se aplica a Squaero para Windows, macOS, Linux e iPhone, a <code>squaero-mcp</code> y a esta web.</p>
   </div>
 
   <p class="summary glass"><b>Squaero no recoge datos personales.</b> No tiene cuentas, ni analítica, ni publicidad, ni rastreo, ni servidores propios a los que enviar nada. Lo que configuras y consultas se queda en tu equipo o en tus propios servidores de bases de datos.</p>
 
   <div class="callout glass">
-    <p><b>Qué cambió respecto a la versión del 23 de septiembre de 2026:</b> se explica el asistente del iPhone, que ya existe y funciona en el propio dispositivo; se añade <code>quaero-mcp</code>; y la lista de lo que se guarda incluye el historial local de cada pestaña, la caché del esquema, el estado de la ventana y los volcados de DDL.</p>
+    <p><b>Qué cambió respecto a la versión del 23 de septiembre de 2026:</b> se explica el asistente del iPhone, que ya existe y funciona en el propio dispositivo; se añade <code>squaero-mcp</code>; y la lista de lo que se guarda incluye el historial local de cada pestaña, la caché del esquema, el estado de la ventana y los volcados de DDL.</p>
   </div>
 
   <h2>Qué se guarda y dónde</h2>
@@ -94,12 +94,12 @@
   </ul>
   <p>En escritorio Squaero no incluye un asistente de IA.</p>
 
-  <h2>quaero-mcp</h2>
-  <p><code>quaero-mcp</code> es un programa aparte que da acceso a tus bases de datos a un cliente del protocolo MCP, como un asistente de IA que uses en tu equipo. Corre en tu equipo, lo arranca ese cliente y se comunica con él por su entrada y su salida estándar, sin abrir ningún puerto de red.</p>
+  <h2>squaero-mcp</h2>
+  <p><code>squaero-mcp</code> es un programa aparte que da acceso a tus bases de datos a un cliente del protocolo MCP, como un asistente de IA que uses en tu equipo. Corre en tu equipo, lo arranca ese cliente y se comunica con él por su entrada y su salida estándar, sin abrir ningún puerto de red.</p>
   <ul>
     <li>Solo expone las conexiones que tú marcas con <code>"mcp": true</code> en el archivo de conexiones que le das. Una conexión sin esa marca no existe para él.</li>
     <li>Solo lee, salvo en las conexiones que marques además con <code>"mcpWrite": true</code>. Nunca entrega las contraseñas al cliente.</li>
-    <li>Lo que se consulta lo decide el cliente MCP, y el resultado lo recibe ese cliente. Si ese cliente envía lo que recibe a su proveedor, por ejemplo a un modelo de IA en línea, eso se rige por la política de ese proveedor, no por esta. <code>quaero-mcp</code> no envía nada a ningún otro sitio.</li>
+    <li>Lo que se consulta lo decide el cliente MCP, y el resultado lo recibe ese cliente. Si ese cliente envía lo que recibe a su proveedor, por ejemplo a un modelo de IA en línea, eso se rige por la política de ese proveedor, no por esta. <code>squaero-mcp</code> no envía nada a ningún otro sitio.</li>
   </ul>
   <p>Cómo configurarlo, en <a href="https://github.com/danielnuld/squaero/blob/main/docs/MCP.md" rel="noopener">docs/MCP.md</a>.</p>
 

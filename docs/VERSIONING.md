@@ -88,7 +88,7 @@ pública del proyecto; se puede volver a pedir cuando tenga más adopción.
 - **Nombre de producto:** `Squaero`.
 - **Ejecutable:** `squaero` (`squaero.exe` en Windows, `Squaero.app` en macOS).
   El target de CMake conserva el nombre `quaero` (`add_executable(quaero …)` con
-  `OUTPUT_NAME squaero`, #466); el servidor MCP es el binario aparte `quaero-mcp`.
+  `OUTPUT_NAME squaero`, #466); el servidor MCP es el binario aparte `squaero-mcp`.
 - **Título de la ventana:** `Squaero` al arrancar (fijado por el shell nativo en
   `main.cc`). La UI lo ajusta después a lo que hay en pantalla:
   `<pestaña> — <conexión> — Squaero`, omitiendo la parte que falte

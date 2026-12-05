@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy policy — Squaero</title>
-<meta name="description" content="Squaero collects no personal data: no accounts, no analytics, no ads and no tracking. What is stored, where, what the app connects to, the iPhone assistant and quaero-mcp.">
+<meta name="description" content="Squaero collects no personal data: no accounts, no analytics, no ads and no tracking. What is stored, where, what the app connects to, the iPhone assistant and squaero-mcp.">
 <link rel="canonical" href="https://danielnuld.github.io/squaero/en/privacy/">
 <link rel="alternate" hreflang="es" href="https://danielnuld.github.io/squaero/privacidad/">
 <link rel="alternate" hreflang="en" href="https://danielnuld.github.io/squaero/en/privacy/">
@@ -53,13 +53,13 @@
 <main id="content" class="wrap policy prose">
   <div class="page-head">
     <h1>Privacy policy</h1>
-    <p>In effect since 18 October 2026. It applies to Squaero for Windows, macOS, Linux and iPhone, to <code>quaero-mcp</code> and to this website.</p>
+    <p>In effect since 18 October 2026. It applies to Squaero for Windows, macOS, Linux and iPhone, to <code>squaero-mcp</code> and to this website.</p>
   </div>
 
   <p class="summary glass"><b>Squaero collects no personal data.</b> It has no accounts, no analytics, no ads, no tracking, and no servers of its own to send anything to. What you set up and query stays on your device or on your own database servers.</p>
 
   <div class="callout glass">
-    <p><b>What changed since the 23 September 2026 version:</b> it explains the iPhone assistant, which now exists and runs on the device itself; it adds <code>quaero-mcp</code>; and the list of what is stored now includes each tab's local history, the schema cache, the window state and DDL dumps.</p>
+    <p><b>What changed since the 23 September 2026 version:</b> it explains the iPhone assistant, which now exists and runs on the device itself; it adds <code>squaero-mcp</code>; and the list of what is stored now includes each tab's local history, the schema cache, the window state and DDL dumps.</p>
   </div>
 
   <h2>What is stored, and where</h2>
@@ -94,12 +94,12 @@
   </ul>
   <p>On the desktop, Squaero includes no AI assistant.</p>
 
-  <h2>quaero-mcp</h2>
-  <p><code>quaero-mcp</code> is a separate program that gives an MCP client, such as an AI assistant you use on your computer, access to your databases. It runs on your computer, that client starts it, and they talk over its standard input and output, with no network port opened.</p>
+  <h2>squaero-mcp</h2>
+  <p><code>squaero-mcp</code> is a separate program that gives an MCP client, such as an AI assistant you use on your computer, access to your databases. It runs on your computer, that client starts it, and they talk over its standard input and output, with no network port opened.</p>
   <ul>
     <li>It only exposes the connections you mark with <code>"mcp": true</code> in the connections file you give it. A connection without that mark does not exist for it.</li>
     <li>It only reads, except on connections you also mark with <code>"mcpWrite": true</code>. It never hands passwords to the client.</li>
-    <li>The MCP client decides what is queried, and that client receives the result. If the client sends what it receives to its provider, for example an online AI model, that is governed by the provider's policy, not this one. <code>quaero-mcp</code> sends nothing anywhere else.</li>
+    <li>The MCP client decides what is queried, and that client receives the result. If the client sends what it receives to its provider, for example an online AI model, that is governed by the provider's policy, not this one. <code>squaero-mcp</code> sends nothing anywhere else.</li>
   </ul>
   <p>How to set it up is in <a href="https://github.com/danielnuld/squaero/blob/main/docs/MCP.md" rel="noopener">docs/MCP.md</a>.</p>
 

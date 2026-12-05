@@ -42,6 +42,14 @@ apps:
       # host's /usr path it was built with; inside the snap they live under
       # $SNAP. Without this MySQL 8 refuses every connection.
       MARIADB_PLUGIN_DIR: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libmariadb3/plugin
+  # MCP server (docs/MCP.md), run as `squaero.mcp --connections <file>`.
+  mcp:
+    command: usr/lib/squaero/squaero-mcp
+    plugs:
+      - network
+      - home
+    environment:
+      MARIADB_PLUGIN_DIR: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libmariadb3/plugin
 
 parts:
   squaero:
@@ -81,6 +89,7 @@ parts:
       # The app finds its drivers next to its own executable.
       LIB="$CRAFT_PART_INSTALL/usr/lib/squaero"
       install -D -m 755 build-snap/app/squaero "$LIB/squaero"
+      install -D -m 755 build-snap/app/squaero-mcp "$LIB/squaero-mcp"
       install -D -m 644 -t "$LIB/drivers" build-snap/app/drivers/*.so
       install -D -m 644 assets/icons/hicolor/512x512/apps/quaero.png \
         "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/512x512/apps/squaero.png"

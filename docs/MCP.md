@@ -1,6 +1,6 @@
-# Squaero MCP server (`quaero-mcp`)
+# Squaero MCP server (`squaero-mcp`)
 
-`quaero-mcp` exposes your Squaero databases to [Model Context
+`squaero-mcp` exposes your Squaero databases to [Model Context
 Protocol](https://modelcontextprotocol.io) clients — Claude Code and any other
 MCP host — as a small set of **read-only-by-default** tools. It reuses the same
 C core (`libdbcore`) and driver plugins the desktop app uses, speaking MCP
@@ -8,8 +8,8 @@ C core (`libdbcore`) and driver plugins the desktop app uses, speaking MCP
 
 > **Binary name.** The desktop app (`quaero`) is a GUI executable with no
 > console attached, so the MCP server ships as a separate console binary,
-> `quaero-mcp`, rather than a `quaero mcp` subcommand. Everything below uses
-> `quaero-mcp`.
+> `squaero-mcp`, rather than a `squaero mcp` subcommand. Everything below uses
+> `squaero-mcp`.
 
 ## Security model (read this first)
 
@@ -28,10 +28,18 @@ refuse writes unless you deliberately allow them:
 
 ## Setup with Claude Code
 
-1. **Build the binary.** Releases do not ship it yet (the MSI, `.deb`, snap
-   and `.dmg` carry only the app and its drivers), so build it from source: it
-   is `build/tools/quaero-mcp/quaero-mcp[.exe]`, produced by the default
-   `-DQUAERO_BUILD_TOOLS=ON`.
+1. **Find the binary.** Every release ships it next to the app, sharing its
+   `drivers` directory:
+
+   | Package | `squaero-mcp` |
+   |---------|--------------|
+   | Windows MSI | `C:\Program Files\Squaero\squaero-mcp.exe` |
+   | `.deb` | `/usr/bin/squaero-mcp` |
+   | snap | `squaero.mcp` |
+   | macOS `.dmg` | `/Applications/Squaero.app/Contents/MacOS/squaero-mcp` |
+
+   From source it is `build/tools/quaero-mcp/squaero-mcp[.exe]` (default
+   `-DQUAERO_BUILD_TOOLS=ON`), also copied next to the app in `build/app/`.
 
 2. **Create a connections file** (see [format](#connections-file)). The easiest
    start is *Exportar conexiones* in the app (issue #188), then add the `mcp` /
@@ -41,21 +49,21 @@ refuse writes unless you deliberately allow them:
 3. **Register the server:**
 
    ```sh
-   claude mcp add quaero -- /path/to/quaero-mcp \
+   claude mcp add squaero -- /path/to/squaero-mcp \
      --connections /path/to/connections.json \
      --drivers /path/to/drivers
    ```
 
-   On Windows, point at the `quaero-mcp.exe` you built and a `drivers`
+   On Windows, point at the `squaero-mcp.exe` you built and a `drivers`
    directory with the plugins: the build's `build/app/drivers`, or the
    installed app's (e.g. `C:\Program Files\Squaero\drivers`).
 
    `--drivers` may be omitted; the server then looks for a `drivers` directory
    next to the executable. `--connections` may also be supplied via the
-   `QUAERO_MCP_CONNECTIONS` environment variable (and `--drivers` via
-   `QUAERO_MCP_DRIVERS`).
+   `SQUAERO_MCP_CONNECTIONS` environment variable (and `--drivers` via
+   `SQUAERO_MCP_DRIVERS`).
 
-4. In Claude Code the four tools below appear under the `quaero` server.
+4. In Claude Code the four tools below appear under the `squaero` server.
 
 ## Tools
 
