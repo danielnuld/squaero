@@ -170,7 +170,9 @@ export function parseUserRows(
       superuser: yes(r, si),
       grantOption: yes(r, gi),
     }))
-    .filter((u) => u.name);
+    // An anonymous account (User = '') is a real row: keep it. Only a row with
+    // no name cell at all (NULL) is dropped.
+    .filter((_, i) => result.rows[i][ni] !== null);
 }
 
 /**
@@ -210,7 +212,7 @@ function q(value: string): string {
 
 /** SQL showing a user's granted privileges, or null when unsupported. */
 export function showGrantsSql(engine: string, user: string, host = "%"): string | null {
-  if (family(engine) !== "mysql" || !user) return null;
+  if (family(engine) !== "mysql") return null;
   return `SHOW GRANTS FOR '${q(user)}'@'${q(host)}'`;
 }
 
@@ -260,11 +262,11 @@ export function buildCreateUserSql(engine: string, opts: NewUserOptions): string
   return pw ? `${base} IDENTIFIED BY '${q(opts.password!)}'` : base;
 }
 
-/** Build a DROP USER statement, or null (unsupported engine / no user name). */
+/** Build a DROP USER statement, or null (unsupported engine). An empty name is
+    MySQL's anonymous account (''@host), which exists and can be dropped. */
 export function buildDropUserSql(engine: string, user: string, host = "%"): string | null {
   if (family(engine) !== "mysql") return null;
   const u = user.trim();
-  if (!u) return null;
   const h = (host ?? "%").trim() || "%";
   return `DROP USER '${q(u)}'@'${q(h)}'`;
 }
@@ -288,7 +290,7 @@ export function buildSetPasswordSql(engine: string, user: string, host: string, 
 /** ALTER USER … ACCOUNT LOCK / UNLOCK (MySQL 5.7.6+, MariaDB 10.4.2+; an older
     server refuses it and the panel shows its words). */
 export function buildLockUserSql(engine: string, user: string, host: string, lock: boolean): string | null {
-  if (family(engine) !== "mysql" || !user.trim()) return null;
+  if (family(engine) !== "mysql") return null;
   return `ALTER USER '${q(user.trim())}'@'${q(host.trim() || "%")}' ACCOUNT ${lock ? "LOCK" : "UNLOCK"}`;
 }
 

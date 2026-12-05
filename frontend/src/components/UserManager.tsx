@@ -1,7 +1,7 @@
 import { connGuard, withConfirmedWrites } from "../utils/transport";
 import { For, Show, createEffect, createMemo, createSignal, onMount } from "solid-js";
 import { createStore } from "solid-js/store";
-import { runQuery } from "../utils/query";
+import { drainQuery, runQuery } from "../utils/query";
 import { errorText } from "../utils/errors";
 import {
   userAdminFor,
@@ -147,7 +147,9 @@ export function UserManager(props: {
     setLoading(true);
     setError(null);
     try {
-      setUsers(parseUserRows(await runQuery(props.connId, support.listUsersSql), support));
+      // Every account, not just the first page: query.run caps a result at its
+      // default page (1000 rows) and a big server has more than that.
+      setUsers(parseUserRows(await drainQuery(props.connId, support.listUsersSql, 1000), support));
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -483,7 +485,7 @@ export function UserManager(props: {
                     }`}
                     onClick={() => selectUser(u)}
                   >
-                    <span class="um-user-name">{u.name}</span>
+                    <span class="um-user-name">{u.name || t("users.anonymous")}</span>
                     <span class="um-user-host">@{u.host}</span>
                     <span class="um-chips">
                       <Show when={u.superuser}>

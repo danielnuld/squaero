@@ -45,9 +45,11 @@ describe("showGrantsSql", () => {
     expect(showGrantsSql("mysql", "app", "localhost")).toBe("SHOW GRANTS FOR 'app'@'localhost'");
     expect(showGrantsSql("mysql", "o'brien")).toBe("SHOW GRANTS FOR 'o''brien'@'%'");
   });
-  it("is null for unsupported engines or empty user", () => {
+  it("is null for unsupported engines", () => {
     expect(showGrantsSql("sqlite", "a")).toBeNull();
-    expect(showGrantsSql("mysql", "")).toBeNull();
+  });
+  it("reads the anonymous account (empty user name)", () => {
+    expect(showGrantsSql("mysql", "", "localhost")).toBe("SHOW GRANTS FOR ''@'localhost'");
   });
 });
 
@@ -136,9 +138,12 @@ describe("buildDropUserSql", () => {
     expect(buildDropUserSql("mysql", "o'brien")).toBe("DROP USER 'o''brien'@'%'");
   });
 
-  it("returns null for unsupported engines or empty user", () => {
+  it("returns null for unsupported engines", () => {
     expect(buildDropUserSql("postgres", "a")).toBeNull();
-    expect(buildDropUserSql("mysql", "")).toBeNull();
+  });
+
+  it("drops the anonymous account (empty user name)", () => {
+    expect(buildDropUserSql("mysql", "", "localhost")).toBe("DROP USER ''@'localhost'");
   });
 });
 
@@ -176,10 +181,10 @@ describe("parseUserRows", () => {
     expect(rows).toEqual([{ name: "a", host: "%", superuser: false, grantOption: false }]);
   });
 
-  it("skips nameless rows and yields nothing without a name column", () => {
+  it("keeps anonymous accounts, skips NULL names, and yields nothing without a name column", () => {
     expect(
-      parseUserRows({ columns: cols("User", "Host"), rows: [["", "%"], [null, "%"]] }, support),
-    ).toEqual([]);
+      parseUserRows({ columns: cols("User", "Host"), rows: [["", "localhost"], [null, "%"]] }, support),
+    ).toEqual([{ name: "", host: "localhost", superuser: false, grantOption: false }]);
     expect(parseUserRows({ columns: cols("Nope"), rows: [["x"]] }, support)).toEqual([]);
   });
 });
@@ -373,7 +378,7 @@ describe("buildSetPasswordSql / buildLockUserSql", () => {
   });
   it("is null for a blank password, a blank user or another engine", () => {
     expect(buildSetPasswordSql("mysql", "u", "%", "")).toBeNull();
-    expect(buildLockUserSql("mysql", " ", "%", true)).toBeNull();
+    expect(buildLockUserSql("postgres", "u", "%", true)).toBeNull();
     expect(buildSetPasswordSql("postgres", "u", "%", "x")).toBeNull();
   });
 });

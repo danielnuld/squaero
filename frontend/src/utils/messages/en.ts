@@ -401,6 +401,7 @@ export const en: Record<string, string> = {
   "users.searchAria": "Search users by name or host",
   "users.onlySuper": "Superusers only",
   "users.hideSystem": "Hide system accounts",
+  "users.anonymous": "(anonymous)",
   "users.noMatches": "No user matches the filter.",
   "users.superTitle": "Holds the SUPER privilege",
   "users.grantTitle": "Can grant privileges to others",
